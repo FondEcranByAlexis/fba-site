@@ -1,6 +1,38 @@
+
+/* Ouverture officielle FBA — navigation publique sans commerce.
+   Les fonctions commerciales historiques restent conservées pour plus tard. */
+(function(){
+'use strict';
+const FREE_PAGE=/(?:gratuit|gratuite|free|calendrier)/i.test(location.pathname);
+const CSS='[data-fba-add],[data-fba-cart-open],.fba-cart-button,.fba-cart-toggle,.fba-cart-overlay,.fba-cart-drawer,.fba-cart-panel,.fba-add-to-cart,.add-to-cart,.cart-button,.price,.product-price,.fba-cart-price,.fba-cart-item-price{display:none!important}';
+const style=document.createElement('style');style.textContent=CSS;document.head.append(style);
+const commercial=/\b(?:acheter|ajouter au panier|voir le panier|ouvrir le panier|commander|passer commande|payer|paiement|payhip|boutique)\b/i;
+const price=/\b\d+[,.]\d{2}\s*€/;
+function clean(){
+document.querySelectorAll('a[href],button,[role="button"],[download]').forEach(el=>{
+ const href=(el.getAttribute('href')||'').toLowerCase();
+ const label=(el.textContent||'').trim();
+ if(href.includes('boutique.html')||href.includes('payhip.com')||commercial.test(label)||price.test(label)||el.matches('[data-fba-add],[data-fba-cart-open]')){
+  el.hidden=true;el.style.setProperty('display','none','important');return;
+ }
+ if(!FREE_PAGE && (el.hasAttribute('download')||/\btélécharger\b/i.test(label))){
+  el.removeAttribute('download');el.hidden=true;el.style.setProperty('display','none','important');
+ }
+});
+document.querySelectorAll('.fba-cart-drawer,.fba-cart-overlay,.fba-cart-panel,[id*="cart-drawer"],[id*="cart-overlay"]').forEach(el=>{el.hidden=true;el.style.setProperty('display','none','important')});
+}
+document.addEventListener('click',e=>{
+const target=e.target.closest('a,button,[role="button"]');if(!target)return;
+const label=(target.textContent||'').trim(),href=(target.getAttribute('href')||'').toLowerCase();
+if(target.matches('[data-fba-add],[data-fba-cart-open]')||href.includes('boutique.html')||href.includes('payhip.com')||commercial.test(label)||(!FREE_PAGE && (target.hasAttribute('download')||/\btélécharger\b/i.test(label)))){
+ e.preventDefault();e.stopImmediatePropagation();
+}
+},true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean,{once:true});else clean();
+})();
 (()=>{'use strict';
 const sections=[
-{title:'FBA Wallpapers',links:[['Toutes les collections','fba-wallpapers.html'],['Formule 1 — 22 pilotes','fba-wallpapers-f1.html'],['Éditions limitées','editions-limitees.html'],['Calendrier FBA','fba-calendrier.html']]},
+{title:'FBA Wallpapers',links:[['Toutes les collections','fba-wallpapers.html'],['Formule 1 — 22 pilotes','fba-wallpapers-f1.html'],['Éditions limitées','editions-limitees.html'],['Éditions limitées','editions-limitees.html']]},
 {title:'FBA Stars',links:[['FBA Stars (en préparation)',null]]},
 {title:'FBA Games',links:[['Studio FBA Games (en préparation)',null],['Business Empire Simulator (en préparation)',null]]},
 {title:'Nos univers',links:[['Métiers','metiers.html'],['Studio','fba-studio.html'],['Secours','fba-secours.html'],['Forces de l’ordre','fba-force-ordre.html'],['BTP','fba-btp.html'],['Défense','fba-defense.html'],['Métiers insolites','metiers-insolites.html'],['Reportage','fba-reportage.html'],['Productions','fba-productions.html']]}
